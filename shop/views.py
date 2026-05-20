@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.utils import timezone
 from .models import Product, Category, Order, OrderItem, PickupPoint
-from .forms import LoginForm, ProductForm, OrderStatusForm, CheckoutForm
+from .forms import LoginForm, RegisterForm, ProductForm, OrderStatusForm, CheckoutForm
 import random
 import string
 
@@ -231,3 +231,15 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('index')
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('index')
+    form = RegisterForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, f'Добро пожаловать, {user.first_name or user.username}!')
+        return redirect('index')
+    return render(request, 'shop/register.html', {'form': form})

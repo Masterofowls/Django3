@@ -1,5 +1,6 @@
-{% extends 'base.html' %} {% block title %}Заказ №{{ order.order_number }}{%
-endblock %} {% block content %}
+{% extends 'base.html' %}
+{% block title %}Заказ №{{ order.order_number }}{% endblock %}
+{% block content %}
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{% url 'order_list' %}">Заказы</a></li>

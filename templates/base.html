@@ -50,11 +50,7 @@
           <ul class="navbar-nav ms-auto">
             <li class="nav-item">
               <a class="nav-link" href="{% url 'cart' %}">
-                <i class="bi bi-cart"></i> Корзина {% with
-                count=request.session.cart|length %} {% if count %}<span
-                  class="badge bg-danger"
-                  >{{ count }}</span
-                >{% endif %} {% endwith %}
+                <i class="bi bi-cart"></i> Корзина {% if request.session.cart %}<span class="badge bg-danger">{{ request.session.cart|length }}</span>{% endif %}
               </a>
             </li>
             {% if user.is_authenticated %}
@@ -64,19 +60,17 @@
               >
             </li>
             <li class="nav-item">
-              <span class="nav-link text-light"
-                ><i class="bi bi-person"></i> {{
-                user.get_full_name|default:user.username }}</span
-              >
+              <span class="nav-link text-light"><i class="bi bi-person"></i> {{ user.get_full_name|default:user.username }}</span>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="{% url 'logout' %}">Выйти</a>
             </li>
             {% else %}
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'login' %}"
-                ><i class="bi bi-box-arrow-in-right"></i> Войти</a
-              >
+              <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Войти</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Регистрация</a>
             </li>
             {% endif %}
           </ul>
