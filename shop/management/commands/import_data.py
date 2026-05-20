@@ -1,6 +1,7 @@
 import csv
-import os
 from datetime import datetime
+from pathlib import Path
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
 from shop.models import (
@@ -8,21 +9,28 @@ from shop.models import (
     PickupPoint, Order, OrderItem, UserProfile
 )
 
+BASE = Path(settings.BASE_DIR) / 'import'
+
 
 class Command(BaseCommand):
     help = 'Импорт данных из CSV-файлов'
 
     def handle(self, *args, **kwargs):
-        base = os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', 'import')
-        self._import_pickup_points(os.path.join(base, 'Пункты выдачи_import.csv'))
-        self._import_products(os.path.join(base, 'Tovar.csv'))
-        self._import_users(os.path.join(base, 'user_import.csv'))
-        self._import_orders(os.path.join(base, 'Заказ_import.csv'))
-        self.stdout.write(self.style.SUCCESS('Импорт завершён успешно!'))
+        self._import_pickup_points()
+        self._import_products()
+        self._import_users()
+        self._import_orders()
+        self.stdout.write(self.style.SUCCESS(
+            f'Импорт завершён успешно! '
+            f'Пунктов выдачи: {PickupPoint.objects.count()} | '
+            f'Товаров: {Product.objects.count()} | '
+            f'Пользователей: {User.objects.count()} | '
+            f'Заказов: {Order.objects.count()}'
+        ))
 
-    def _import_pickup_points(self, path):
+    def _import_pickup_points(self):
         self.stdout.write('Импорт пунктов выдачи...')
-        with open(path, encoding='utf-8-sig') as f:
+        with open(BASE / 'Пункты выдачи_import.csv', encoding='utf-8-sig') as f:
             reader = csv.reader(f)
             for i, row in enumerate(reader, start=1):
                 if row:
@@ -32,9 +40,9 @@ class Command(BaseCommand):
                         pp.address = address
                         pp.save()
 
-    def _import_products(self, path):
+    def _import_products(self):
         self.stdout.write('Импорт товаров...')
-        with open(path, encoding='utf-8-sig') as f:
+        with open(BASE / 'Tovar.csv', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
             for row in reader:
                 category, _ = Category.objects.get_or_create(name=row['Категория товара'].strip())
@@ -58,14 +66,14 @@ class Command(BaseCommand):
                     }
                 )
 
-    def _import_users(self, path):
+    def _import_users(self):
         self.stdout.write('Импорт пользователей...')
         role_map = {
             'Администратор': 'admin',
             'Менеджер': 'manager',
             'Клиент': 'client',
         }
-        with open(path, encoding='utf-8-sig') as f:
+        with open(BASE / 'user_import.csv', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
             for row in reader:
                 role_str = row['Роль сотрудника'].strip()
@@ -96,7 +104,16 @@ class Command(BaseCommand):
                     defaults={'role': role}
                 )
 
-    def _import_orders(self, path):
+    def _parse_date(self, s):
+        s = s.strip()
+        for fmt in ('%m/%d/%Y', '%d.%m.%Y', '%Y-%m-%d'):
+            try:
+                return datetime.strptime(s, fmt).date()
+            except ValueError:
+                continue
+        return None
+
+    def _import_orders(self):
         self.stdout.write('Импорт заказов...')
         status_map = {
             'Новый': 'new',
@@ -105,7 +122,7 @@ class Command(BaseCommand):
             'Завершен': 'completed',
             'Отменён': 'cancelled',
         }
-        with open(path, encoding='utf-8-sig') as f:
+        with open(BASE / 'Заказ_import.csv', encoding='utf-8-sig') as f:
             reader = csv.DictReader(f)
             for row in reader:
                 full_name = row['ФИО авторизированного клиента'].strip()
@@ -121,8 +138,8 @@ class Command(BaseCommand):
                 except (PickupPoint.DoesNotExist, ValueError):
                     pickup_point = None
 
-                order_date = datetime.strptime(row['Дата заказа'].strip(), '%m/%d/%Y').date()
-                delivery_date = datetime.strptime(row['Дата доставки'].strip(), '%m/%d/%Y').date()
+                order_date = self._parse_date(row['Дата заказа']) or datetime.today().date()
+                delivery_date = self._parse_date(row['Дата доставки'])
                 status = status_map.get(row['Статус заказа'].strip(), 'new')
 
                 order, _ = Order.objects.update_or_create(

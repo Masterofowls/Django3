@@ -1,3 +1,6 @@
 /.venv
 /.vscode
 /shop/__pycache__
+
+.env
+
