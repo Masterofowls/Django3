@@ -1,0 +1,107 @@
+{% extends 'base.html' %} {% block title %}Заказ №{{ order.order_number }}{%
+endblock %} {% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'order_list' %}">Заказы</a></li>
+    <li class="breadcrumb-item active">Заказ №{{ order.order_number }}</li>
+  </ol>
+</nav>
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-header bg-dark text-white">Информация о заказе</div>
+      <div class="card-body">
+        <p><strong>Номер:</strong> {{ order.order_number }}</p>
+        <p>
+          <strong>Клиент:</strong> {{
+          order.user.get_full_name|default:order.user.username }}
+        </p>
+        <p><strong>Дата заказа:</strong> {{ order.order_date }}</p>
+        <p>
+          <strong>Дата доставки:</strong> {{ order.delivery_date|default:"—" }}
+        </p>
+        <p>
+          <strong>Пункт выдачи:</strong> {{
+          order.pickup_point.address|default:"—" }}
+        </p>
+        <p>
+          <strong>Код получения:</strong>
+          <span class="badge bg-warning text-dark fs-6"
+            >{{ order.pickup_code|default:"—" }}</span
+          >
+        </p>
+        <p>
+          <strong>Статус:</strong> {% if order.status == 'completed' %}<span
+            class="badge bg-success"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'cancelled' %}<span class="badge bg-danger"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'shipped' %}<span class="badge bg-info"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'processing' %}<span
+            class="badge bg-warning text-dark"
+            >{{ order.get_status_display }}</span
+          >
+          {% else %}<span class="badge bg-secondary"
+            >{{ order.get_status_display }}</span
+          >{% endif %}
+        </p>
+        {% if user.is_staff %}
+        <a
+          href="{% url 'order_edit' order.pk %}"
+          class="btn btn-outline-secondary w-100 mt-2"
+          ><i class="bi bi-pencil"></i> Редактировать</a
+        >
+        <a
+          href="{% url 'order_delete' order.pk %}"
+          class="btn btn-outline-danger w-100 mt-2"
+          ><i class="bi bi-trash"></i> Удалить</a
+        >
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header bg-dark text-white">Состав заказа</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>Артикул</th>
+              <th>Цена</th>
+              <th>Кол-во</th>
+              <th>Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>
+                <a href="{% url 'product_detail' item.product.pk %}"
+                  >{{ item.product.name }}</a
+                >
+              </td>
+              <td>{{ item.product.article }}</td>
+              <td>{{ item.price }} ₽</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.get_subtotal }} ₽</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-end fw-bold">Итого:</td>
+              <td class="fw-bold">{{ order.get_total }} ₽</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

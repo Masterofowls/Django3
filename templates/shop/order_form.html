@@ -1,0 +1,43 @@
+{% extends 'base.html' %} {% block title %}Редактирование заказа{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'order_list' %}">Заказы</a></li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'order_detail' order.pk %}"
+        >Заказ №{{ order.order_number }}</a
+      >
+    </li>
+    <li class="breadcrumb-item active">Редактировать</li>
+  </ol>
+</nav>
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow">
+      <div class="card-header bg-dark text-white">
+        <h4 class="mb-0">Заказ №{{ order.order_number }}</h4>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %} {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }} {% if field.errors %}
+            <div class="text-danger small">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark">Сохранить</button>
+            <a
+              href="{% url 'order_detail' order.pk %}"
+              class="btn btn-outline-secondary"
+              >Отмена</a
+            >
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

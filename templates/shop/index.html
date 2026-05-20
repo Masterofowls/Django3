@@ -1,0 +1,70 @@
+{% extends 'base.html' %} {% block title %}Главная — Магазин обуви{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-dark text-white rounded-3">
+  <div class="container-fluid py-3">
+    <h1 class="display-5 fw-bold"><i class="bi bi-bag-heart"></i> ShoesShop</h1>
+    <p class="col-md-8 fs-4">
+      Большой выбор обуви для любого случая. Скидки и акции каждый день!
+    </p>
+    <a class="btn btn-warning btn-lg" href="{% url 'product_list' %}"
+      >Смотреть все товары</a
+    >
+  </div>
+</div>
+
+<h3 class="mb-3">Категории</h3>
+<div class="row g-2 mb-4">
+  {% for cat in categories %}
+  <div class="col-auto">
+    <a
+      href="{% url 'product_list' %}?category={{ cat.id }}"
+      class="btn btn-outline-dark"
+      >{{ cat.name }}</a
+    >
+  </div>
+  {% endfor %}
+</div>
+
+<h3 class="mb-3">Акционные товары</h3>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+  {% for product in featured %}
+  <div class="col">
+    <div class="card h-100 shadow-sm product-card">
+      {% if product.image %}
+      <img
+        src="/media/{{ product.image }}"
+        class="card-img-top product-img"
+        alt="{{ product.name }}"
+      />
+      {% else %}
+      <div
+        class="card-img-top product-img-placeholder d-flex align-items-center justify-content-center bg-light"
+      >
+        <i class="bi bi-image text-muted" style="font-size: 3rem"></i>
+      </div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ product.name }}</h5>
+        <p class="card-text text-muted small">{{ product.category }}</p>
+        <div class="mt-auto">
+          {% if product.discount %}
+          <span class="text-danger fw-bold fs-5"
+            >{{ product.discounted_price }} ₽</span
+          >
+          <del class="text-muted ms-2">{{ product.price }} ₽</del>
+          <span class="badge bg-danger ms-2">-{{ product.discount }}%</span>
+          {% else %}
+          <span class="fw-bold fs-5">{{ product.price }} ₽</span>
+          {% endif %}
+        </div>
+        <a
+          href="{% url 'product_detail' product.pk %}"
+          class="btn btn-dark btn-sm mt-2"
+          >Подробнее</a
+        >
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

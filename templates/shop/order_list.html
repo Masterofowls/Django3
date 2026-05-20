@@ -1,0 +1,76 @@
+{% extends 'base.html' %} {% block title %}Заказы{% endblock %} {% block content
+%}
+<h2>
+  <i class="bi bi-list-check"></i> {% if user.is_staff %}Все заказы{% else %}Мои
+  заказы{% endif %}
+</h2>
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>№</th>
+        <th>Клиент</th>
+        <th>Дата заказа</th>
+        <th>Дата доставки</th>
+        <th>Пункт выдачи</th>
+        <th>Статус</th>
+        <th>Сумма</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>{{ order.order_number }}</td>
+        <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+        <td>{{ order.order_date }}</td>
+        <td>{{ order.delivery_date|default:"—" }}</td>
+        <td>{{ order.pickup_point.address|default:"—"|truncatechars:30 }}</td>
+        <td>
+          {% if order.status == 'completed' %}<span class="badge bg-success"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'cancelled' %}<span class="badge bg-danger"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'shipped' %}<span class="badge bg-info"
+            >{{ order.get_status_display }}</span
+          >
+          {% elif order.status == 'processing' %}<span
+            class="badge bg-warning text-dark"
+            >{{ order.get_status_display }}</span
+          >
+          {% else %}<span class="badge bg-secondary"
+            >{{ order.get_status_display }}</span
+          >{% endif %}
+        </td>
+        <td>{{ order.get_total }} ₽</td>
+        <td>
+          <a
+            href="{% url 'order_detail' order.pk %}"
+            class="btn btn-sm btn-dark"
+            >Просмотр</a
+          >
+          {% if user.is_staff %}
+          <a
+            href="{% url 'order_edit' order.pk %}"
+            class="btn btn-sm btn-outline-secondary"
+            ><i class="bi bi-pencil"></i
+          ></a>
+          <a
+            href="{% url 'order_delete' order.pk %}"
+            class="btn btn-sm btn-outline-danger"
+            ><i class="bi bi-trash"></i
+          ></a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="text-center text-muted">Заказов нет.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
